@@ -170,7 +170,7 @@ export default function CheckoutModal({
                   type="text"
                   className="form-input"
                   style={{ paddingLeft: 34, paddingTop: 9, paddingBottom: 9, fontSize: '0.86rem' }}
-                  placeholder="İndirim kodu (Örn: ANIYAKALA10)"
+                  placeholder="İndirim kodunuz"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                 />
@@ -183,6 +183,26 @@ export default function CheckoutModal({
                 Uygula
               </button>
             </div>
+            {!discountApplied && (
+              <div style={{ fontSize: '0.8rem', color: '#57534e', marginTop: 6 }}>
+                %10 indirim kodu:{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoupon('ANIYAKALA10');
+                    setDiscountApplied(true);
+                  }}
+                  style={{
+                    color: '#8f6c30',
+                    fontWeight: 700,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  ANIYAKALA10
+                </button>{' '}
+                (uygulamak için tıklayın)
+              </div>
+            )}
             {discountApplied && (
               <div style={{ fontSize: '0.8rem', color: '#3f6255', fontWeight: 600, marginTop: 6 }}>
                 ✓ %10 indirim uygulandı (-{discountAmount} ₺)
