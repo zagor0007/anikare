@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import JSZip from 'jszip';
+import { jsPDF } from 'jspdf';
 import {
   Download,
   Trash2,
@@ -54,7 +55,7 @@ export default function EventDashboard({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const downloadTableCard = async () => {
+  const downloadTableCard = async (format = 'png') => {
     if (!qrDataUrl) return;
     const canvas = document.createElement('canvas');
     canvas.width = 900;
@@ -94,7 +95,7 @@ export default function EventDashboard({
 
       ctx.fillStyle = '#3f6255';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText('Uygulama indirmeden • 5 saniyede yükleyin', 450, 880);
+      ctx.fillText('Uygulama indirmeden • Anında yükleyin', 450, 880);
 
       ctx.fillStyle = '#78716c';
       ctx.font = '400 22px sans-serif';
@@ -106,10 +107,23 @@ export default function EventDashboard({
       ctx.font = 'italic 26px Georgia, serif';
       ctx.fillText('AnıKare ile sevgiyle saklandı', 450, 1150);
 
-      const link = document.createElement('a');
-      link.download = `${event.title.toLowerCase().replace(/\s+/g, '-')}-masa-karti.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const baseName = `${event.title.toLowerCase().replace(/\s+/g, '-')}-masa-karti`;
+      const imgData = canvas.toDataURL('image/png');
+
+      if (format === 'pdf') {
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a5',
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, 148, 210);
+        pdf.save(`${baseName}.pdf`);
+      } else {
+        const link = document.createElement('a');
+        link.download = `${baseName}.png`;
+        link.href = imgData;
+        link.click();
+      }
     };
     qrImg.src = qrDataUrl;
   };
@@ -220,8 +234,19 @@ export default function EventDashboard({
           </div>
 
           <div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
-            <button className="btn btn-primary" style={{ width: '100%' }} onClick={downloadTableCard}>
-              <Printer size={16} /> Baskıya Hazır Masa Kartını İndir (PNG)
+            <button
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              onClick={() => downloadTableCard('pdf')}
+            >
+              <Printer size={16} /> Baskıya Hazır Masa Kartını İndir (PDF)
+            </button>
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
+              onClick={() => downloadTableCard('png')}
+            >
+              <Download size={16} /> Masa Kartını Görsel Olarak İndir (PNG)
             </button>
             <button className="btn btn-secondary" style={{ width: '100%' }} onClick={copyLink}>
               {copied ? <Check size={16} color="#3f6255" /> : <Share2 size={16} />}

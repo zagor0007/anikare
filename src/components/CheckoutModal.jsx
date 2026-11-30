@@ -71,7 +71,7 @@ export default function CheckoutModal({
   const [processing, setProcessing] = useState(false);
 
   const selectedPkg = PACKAGES.find((p) => p.id === selectedId) || PACKAGES[1];
-  const discountAmount = discountApplied ? Math.round(selectedPkg.price * 0.2) : 0;
+  const discountAmount = discountApplied ? Math.round(selectedPkg.price * 0.1) : 0;
   const finalPrice = selectedPkg.price - discountAmount;
 
   const formatCardNumber = (val) => {
@@ -86,7 +86,7 @@ export default function CheckoutModal({
   };
 
   const applyCoupon = () => {
-    if (coupon.trim().toUpperCase() === 'DUGUN20') {
+    if (coupon.trim().toUpperCase() === 'ANIYAKALA10') {
       setDiscountApplied(true);
     }
   };
@@ -170,7 +170,7 @@ export default function CheckoutModal({
                   type="text"
                   className="form-input"
                   style={{ paddingLeft: 34, paddingTop: 9, paddingBottom: 9, fontSize: '0.86rem' }}
-                  placeholder="İndirim kodu (Örn: DUGUN20)"
+                  placeholder="İndirim kodu (Örn: ANIYAKALA10)"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                 />
@@ -185,7 +185,7 @@ export default function CheckoutModal({
             </div>
             {discountApplied && (
               <div style={{ fontSize: '0.8rem', color: '#3f6255', fontWeight: 600, marginTop: 6 }}>
-                ✓ %20 indirim uygulandı (-{discountAmount} ₺)
+                ✓ %10 indirim uygulandı (-{discountAmount} ₺)
               </div>
             )}
 
@@ -196,7 +196,7 @@ export default function CheckoutModal({
               </div>
               {discountApplied && (
                 <div className="summary-row" style={{ color: '#3f6255' }}>
-                  <span>Kupon İndirimi (DUGUN20)</span>
+                  <span>Kupon İndirimi (ANIYAKALA10)</span>
                   <span>-{discountAmount} ₺</span>
                 </div>
               )}

@@ -238,7 +238,7 @@ export default function LandingPage({
             <h2>Abonelik yok. Etkinlik başına tek seferlik ödeme.</h2>
             <p>
               Tüm paketlerde sınırsız davetli katılımı ve anında QR teslimatı dahildir.
-              Ödeme ekranında <strong>DUGUN20</strong> koduyla %20 indirim kazanabilirsiniz.
+              Ödeme ekranında <strong>ANIYAKALA10</strong> koduyla %10 indirim kazanabilirsiniz.
             </p>
           </div>
 
