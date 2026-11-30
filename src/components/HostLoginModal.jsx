@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Lock, ArrowRight, ShieldCheck, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase, loginHostByEvent } from '../lib/supabase';
 
 export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
   const [email, setEmail] = useState('');
@@ -50,22 +50,29 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
     setError('');
     setLoading(true);
     try {
-      if (supabase) {
-        const { error: signInErr } = await supabase.auth.signInWithPassword({
-          email: cleanedEmail,
-          password,
-        });
-        if (signInErr) {
-          setError('E-posta veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.');
-          setLoading(false);
-          return;
-        }
+      const cloudRes = await loginHostByEvent(cleanedEmail, password);
+      if (cloudRes.ok) {
+        onLoginSuccess(cloudRes.eventId, cleanedEmail);
+        return;
       }
 
-      const matched = events.find(
-        (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === cleanedEmail
+      // Check local events fallback
+      const localMatch = events.find(
+        (ev) =>
+          ev.ownerEmail &&
+          ev.ownerEmail.toLowerCase() === cleanedEmail &&
+          (!ev.ownerPasswordHash || ev.ownerPasswordHash === cloudRes.passHash)
       );
-      onLoginSuccess(matched ? matched.id : events[0]?.id, cleanedEmail);
+      if (localMatch) {
+        onLoginSuccess(localMatch.id, cleanedEmail);
+        return;
+      }
+
+      setError(
+        cloudRes.reason === 'wrong_password'
+          ? 'Şifreniz hatalı. Lütfen kontrol edip tekrar deneyin.'
+          : 'Bu e-posta adresine kayıtlı bir albüm bulunamadı.'
+      );
     } catch {
       setError('Giriş yapılırken bir hata oluştu.');
     } finally {

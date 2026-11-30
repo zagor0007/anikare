@@ -128,6 +128,7 @@ export default function App() {
           ...pendingEventDraft,
           packageName: paymentInfo.packageName,
           ownerEmail: paymentInfo.email,
+          ownerPasswordHash: paymentInfo.ownerPasswordHash,
           expiresAt,
           paid: true,
         }
@@ -141,6 +142,7 @@ export default function App() {
           photos: [],
           packageName: paymentInfo.packageName,
           ownerEmail: paymentInfo.email,
+          ownerPasswordHash: paymentInfo.ownerPasswordHash,
           expiresAt,
           paid: true,
         };

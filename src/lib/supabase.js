@@ -96,10 +96,18 @@ export async function fetchCloudEventById(eventId) {
   }
 }
 
+export async function hashPassword(password) {
+  const data = new TextEncoder().encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export async function createCloudEvent(ev) {
   if (!supabase) return false;
   try {
-    const { error } = await supabase.from('events').insert({
+    const payload = {
       id: ev.id,
       title: ev.title,
       type: ev.type,
@@ -107,13 +115,47 @@ export async function createCloudEvent(ev) {
       welcome_message: ev.welcomeMessage,
       package_name: ev.packageName || 'Düğün Paketi',
       owner_email: ev.ownerEmail || null,
+      owner_password: ev.ownerPasswordHash || null,
       expires_at: ev.expiresAt || null,
       paid: !!ev.paid,
-    });
-    return !error;
+    };
+    const { error } = await supabase.from('events').insert(payload);
+    if (error) {
+      // Fallback if owner_password or expires_at column not yet added
+      const { owner_password, expires_at, ...basicPayload } = payload;
+      const { error: retryErr } = await supabase.from('events').insert(basicPayload);
+      return !retryErr;
+    }
+    return true;
   } catch {
     return false;
   }
+}
+
+export async function loginHostByEvent(email, password) {
+  const normalized = email.trim().toLowerCase();
+  const passHash = await hashPassword(password);
+
+  if (supabase) {
+    try {
+      const { data } = await supabase
+        .from('events')
+        .select('*')
+        .eq('owner_email', normalized)
+        .order('created_at', { ascending: false });
+
+      if (data && data.length > 0) {
+        const matched = data.find(
+          (ev) => !ev.owner_password || ev.owner_password === passHash
+        );
+        if (matched) return { ok: true, eventId: matched.id };
+        return { ok: false, reason: 'wrong_password' };
+      }
+    } catch {
+      // Fall through to local check
+    }
+  }
+  return { ok: false, reason: 'not_found', passHash };
 }
 
 export async function uploadCloudPhoto(eventId, photoObj) {

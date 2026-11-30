@@ -8,7 +8,7 @@ import {
   Tag,
   Sparkles,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { hashPassword } from '../lib/supabase';
 
 export const PACKAGES = [
   {
@@ -94,16 +94,7 @@ export default function CheckoutModal({
   const handlePay = async (e) => {
     e.preventDefault();
     setProcessing(true);
-    try {
-      if (supabase && email && password.length >= 6) {
-        await supabase.auth.signUp({
-          email: email.trim().toLowerCase(),
-          password,
-        });
-      }
-    } catch {
-      // Continue even if user already exists
-    }
+    const ownerPasswordHash = password ? await hashPassword(password) : null;
     setTimeout(() => {
       setProcessing(false);
       onPaymentSuccess({
@@ -111,8 +102,9 @@ export default function CheckoutModal({
         durationMonths: selectedPkg.durationMonths || 12,
         paidAmount: finalPrice,
         email: email.trim().toLowerCase(),
+        ownerPasswordHash,
       });
-    }, 600);
+    }, 500);
   };
 
   return (
