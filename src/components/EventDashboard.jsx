@@ -25,6 +25,8 @@ export default function EventDashboard({
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [downloadingZip, setDownloadingZip] = useState(false);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState('');
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [slidePlaying, setSlidePlaying] = useState(true);
@@ -162,6 +164,36 @@ export default function EventDashboard({
 
   const isPaid = event.paid === true || event.id === 'demo-ayse-mehmet';
 
+  const handleVerifyShopier = async () => {
+    const apiBase = import.meta.env.VITE_API_URL;
+    if (!apiBase) {
+      window.location.reload();
+      return;
+    }
+    setVerifyingPayment(true);
+    setVerifyMsg('');
+    try {
+      const res = await fetch(`${apiBase.replace(/\/$/, '')}/api/verify-payment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId: event.id, email: event.ownerEmail }),
+      });
+      const data = await res.json();
+      if (data?.paid) {
+        window.location.reload();
+      } else {
+        setVerifyMsg(
+          data?.message ||
+            'Ödemeniz henüz yansımadı. Shopier ödemesini aynı e-posta ile tamamladıktan 10 saniye sonra tekrar deneyin.'
+        );
+      }
+    } catch {
+      setVerifyMsg('Doğrulama sunucusuna şu an ulaşılamadı, lütfen birazdan tekrar deneyin.');
+    } finally {
+      setVerifyingPayment(false);
+    }
+  };
+
   if (!isPaid) {
     return (
       <div className="container" style={{ maxWidth: 620, padding: '48px 20px 80px' }}>
@@ -213,11 +245,17 @@ export default function EventDashboard({
             )}
             <button
               className="btn btn-secondary btn-lg"
-              onClick={() => window.location.reload()}
+              onClick={handleVerifyShopier}
+              disabled={verifyingPayment}
             >
-              Ödeme Durumunu Yenile
+              {verifyingPayment ? 'Shopier Kontrol Ediliyor...' : 'Ödememi Doğrula ve Albümü Aç'}
             </button>
           </div>
+          {verifyMsg && (
+            <p style={{ color: '#b45309', fontSize: '0.86rem', marginTop: 14 }}>
+              {verifyMsg}
+            </p>
+          )}
         </div>
       </div>
     );
