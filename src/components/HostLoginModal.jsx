@@ -56,16 +56,18 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
         return;
       }
 
-      // Check local events fallback
-      const localMatch = events.find(
-        (ev) =>
-          ev.ownerEmail &&
-          ev.ownerEmail.toLowerCase() === cleanedEmail &&
-          (!ev.ownerPasswordHash || ev.ownerPasswordHash === cloudRes.passHash)
-      );
-      if (localMatch) {
-        onLoginSuccess(localMatch.id, cleanedEmail);
-        return;
+      // Only check localStorage when Supabase is NOT configured
+      if (!supabase) {
+        const localMatch = events.find(
+          (ev) =>
+            ev.ownerEmail &&
+            ev.ownerEmail.toLowerCase() === cleanedEmail &&
+            (!ev.ownerPasswordHash || ev.ownerPasswordHash === cloudRes.passHash)
+        );
+        if (localMatch) {
+          onLoginSuccess(localMatch.id, cleanedEmail);
+          return;
+        }
       }
 
       setError(

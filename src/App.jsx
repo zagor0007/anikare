@@ -47,16 +47,14 @@ export default function App() {
       });
     }
 
-    // Load real cloud events from Supabase if tables are ready
-    fetchCloudEvents().then((cloudEvents) => {
-      if (cloudEvents && cloudEvents.length > 0) {
-        setEvents((prev) => {
-          const demo = prev.find((e) => e.id === DEMO_EVENT_ID);
-          const hasDemo = cloudEvents.some((e) => e.id === DEMO_EVENT_ID);
-          return demo && !hasDemo ? [...cloudEvents, demo] : cloudEvents;
-        });
-      }
-    });
+    // Load real cloud events from Supabase (single source of truth)
+    if (supabase) {
+      fetchCloudEvents().then((cloudEvents) => {
+        if (Array.isArray(cloudEvents)) {
+          setEvents(cloudEvents);
+        }
+      });
+    }
     // Listen for real Supabase Magic Link login (both initial session & auth change)
     const openHostAlbumForEmail = (userEmail) => {
       const normalized = userEmail.toLowerCase();
@@ -110,8 +108,7 @@ export default function App() {
     saveEvents(events);
   }, [events]);
 
-  const activeEvent =
-    events.find((e) => e.id === activeEventId) || events[0];
+  const activeEvent = events.find((e) => e.id === activeEventId) || null;
 
   const handleProceedToCheckout = (draft) => {
     setPendingEventDraft(draft);

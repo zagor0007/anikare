@@ -162,7 +162,7 @@ export default function EventDashboard({
     }
   };
 
-  const isPaid = event.paid === true || event.id === 'demo-ayse-mehmet';
+  const isPaid = event.paid === true;
 
   const handleVerifyShopier = async () => {
     const apiBase = import.meta.env.VITE_API_URL;
