@@ -8,6 +8,7 @@ import CheckoutModal from './components/CheckoutModal';
 import HostLoginModal from './components/HostLoginModal';
 import { DEMO_EVENT_ID, loadEvents, saveEvents } from './utils/storage';
 import {
+  supabase,
   fetchCloudEvents,
   fetchCloudEventById,
   createCloudEvent,
@@ -56,6 +57,29 @@ export default function App() {
         });
       }
     });
+    // Listen for real Supabase Magic Link login
+    let authSub;
+    if (supabase) {
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session?.user?.email) {
+          const userEmail = session.user.email.toLowerCase();
+          fetchCloudEvents().then((cloudEvents) => {
+            const list = cloudEvents && cloudEvents.length > 0 ? cloudEvents : loadEvents();
+            const matched = list.find(
+              (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === userEmail
+            );
+            if (matched) setActiveEventId(matched.id);
+            setLoginOpen(false);
+            setView('dashboard');
+          });
+        }
+      });
+      authSub = data?.subscription;
+    }
+
+    return () => {
+      authSub?.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {

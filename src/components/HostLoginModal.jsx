@@ -23,7 +23,10 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
       if (supabase) {
         const { error: otpErr } = await supabase.auth.signInWithOtp({
           email: cleaned,
-          options: { shouldCreateUser: true },
+          options: {
+            shouldCreateUser: true,
+            emailRedirectTo: window.location.origin,
+          },
         });
         if (otpErr) {
           setError('Kod gönderilemedi: ' + otpErr.message);
@@ -161,8 +164,8 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
             >
               <CheckCircle2 size={16} />
               <span>
-                <strong>{email}</strong> adresine 6 haneli kod gönderildi. (Spam/Gereksiz
-                klasörünü de kontrol edin.)
+                <strong>{email}</strong> adresine giriş bağlantısı gönderildi. Mailinizdeki
+                <strong> "Log In"</strong> linkine tıklayarak doğrudan albümünüze girebilirsiniz.
               </span>
             </div>
 
