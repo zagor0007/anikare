@@ -57,21 +57,45 @@ export default function App() {
         });
       }
     });
-    // Listen for real Supabase Magic Link login
+    // Listen for real Supabase Magic Link login (both initial session & auth change)
+    const openHostAlbumForEmail = (userEmail) => {
+      const normalized = userEmail.toLowerCase();
+      fetchCloudEvents().then((cloudEvents) => {
+        const list = cloudEvents && cloudEvents.length > 0 ? cloudEvents : loadEvents();
+        if (cloudEvents && cloudEvents.length > 0) {
+          setEvents(cloudEvents);
+        }
+        const matched = list.find(
+          (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === normalized
+        );
+        if (matched) setActiveEventId(matched.id);
+        setLoginOpen(false);
+        setView('dashboard');
+      });
+    };
+
     let authSub;
-    if (supabase) {
-      const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_IN' && session?.user?.email) {
-          const userEmail = session.user.email.toLowerCase();
-          fetchCloudEvents().then((cloudEvents) => {
-            const list = cloudEvents && cloudEvents.length > 0 ? cloudEvents : loadEvents();
-            const matched = list.find(
-              (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === userEmail
-            );
-            if (matched) setActiveEventId(matched.id);
-            setLoginOpen(false);
-            setView('dashboard');
-          });
+    if (supabase && mode !== 'guest') {
+      supabase.auth.getSession().then(({ data }) => {
+        const hasAuthHash =
+          window.location.hash.includes('access_token') ||
+          window.location.search.includes('code=');
+        if (hasAuthHash && data?.session?.user?.email) {
+          openHostAlbumForEmail(data.session.user.email);
+        }
+      });
+
+      const { data } = supabase.auth.onAuthStateChange((authEvent, session) => {
+        if (
+          (authEvent === 'SIGNED_IN' || authEvent === 'INITIAL_SESSION') &&
+          session?.user?.email
+        ) {
+          const hasAuthHash =
+            window.location.hash.includes('access_token') ||
+            window.location.search.includes('code=');
+          if (authEvent === 'SIGNED_IN' || hasAuthHash) {
+            openHostAlbumForEmail(session.user.email);
+          }
         }
       });
       authSub = data?.subscription;
@@ -191,23 +215,25 @@ export default function App() {
             </nav>
           )}
 
-          <div className="nav-actions">
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => setLoginOpen(true)}
-            >
-              Albümüme Giriş
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={() => {
-                setView('create');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            >
-              Albüm Oluştur
-            </button>
-          </div>
+          {view !== 'guest' && (
+            <div className="nav-actions">
+              <button
+                className="btn btn-secondary btn-sm"
+                onClick={() => setLoginOpen(true)}
+              >
+                Albümüme Giriş
+              </button>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setView('create');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                Albüm Oluştur
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -266,10 +292,6 @@ export default function App() {
           <GuestUploadPage
             event={activeEvent}
             onUploadPhotos={handleUploadPhotos}
-            onBackToDashboard={() => {
-              setView('dashboard');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
           />
         )}
       </main>

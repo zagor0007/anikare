@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { Camera, CheckCircle2, Heart, ArrowLeft, Upload, X } from 'lucide-react';
+import { Camera, CheckCircle2, Heart, Upload, X } from 'lucide-react';
 import { compressImageFile } from '../utils/storage';
 
-export default function GuestUploadPage({ event, onUploadPhotos, onBackToDashboard }) {
+export default function GuestUploadPage({ event, onUploadPhotos }) {
   const fileInputRef = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [guestName, setGuestName] = useState('');
@@ -60,20 +60,6 @@ export default function GuestUploadPage({ event, onUploadPhotos, onBackToDashboa
 
   return (
     <div className="guest-shell">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
-        <button className="btn btn-secondary btn-sm" onClick={onBackToDashboard}>
-          <ArrowLeft size={15} /> Albüm Paneline Dön
-        </button>
-        <span className="pill">Davetli Görünümü</span>
-      </div>
-
       <div className="card" style={{ padding: 24 }}>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div
@@ -119,7 +105,9 @@ export default function GuestUploadPage({ event, onUploadPhotos, onBackToDashboa
             <CheckCircle2 size={52} color="#3f6255" style={{ marginBottom: 12 }} />
             <h2 style={{ fontSize: '1.8rem', marginBottom: 8 }}>Teşekkürler!</h2>
             <p style={{ color: '#57534e', marginBottom: 22 }}>
-              <strong>{submittedCount} fotoğrafınız</strong> albüme başarıyla eklendi.
+              <strong>{submittedCount} fotoğrafınız</strong> albüme güvenle eklendi.
+              Fotoğraflarınız gizlilik gereği yalnızca etkinlik sahibi tarafından
+              görüntülenebilir.
             </p>
             <div style={{ display: 'grid', gap: 10 }}>
               <button
@@ -127,9 +115,6 @@ export default function GuestUploadPage({ event, onUploadPhotos, onBackToDashboa
                 onClick={() => setSubmittedCount(0)}
               >
                 <Camera size={17} /> Daha Fazla Fotoğraf Yükle
-              </button>
-              <button className="btn btn-secondary" onClick={onBackToDashboard}>
-                Albümde Gör
               </button>
             </div>
           </div>
