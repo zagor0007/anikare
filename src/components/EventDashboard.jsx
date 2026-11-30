@@ -165,6 +165,9 @@ export default function EventDashboard({
           <h1 style={{ fontSize: '2.2rem', lineHeight: 1.15 }}>{event.title}</h1>
           <p style={{ color: '#57534e', fontSize: '0.94rem' }}>
             {event.type} • {event.date} • <strong>{event.photos.length} anı</strong> toplandı
+            {event.expiresAt && (
+              <> • Saklama bitişi: <strong>{new Date(event.expiresAt).toLocaleDateString('tr-TR')}</strong></>
+            )}
           </p>
         </div>
 

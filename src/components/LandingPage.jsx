@@ -69,9 +69,9 @@ export default function LandingPage({
               <button className="btn btn-primary btn-lg" onClick={onStartCreate}>
                 Albümünüzü Oluşturun <ArrowRight size={18} />
               </button>
-              <button className="btn btn-secondary btn-lg" onClick={onOpenDemo}>
-                Canlı Demo Albümü Gör
-              </button>
+              <a href="#fiyatlar" className="btn btn-secondary btn-lg" style={{ textDecoration: 'none' }}>
+                Paketleri İncele
+              </a>
             </div>
 
             <div className="trust-row">

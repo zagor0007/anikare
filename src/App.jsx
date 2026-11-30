@@ -95,11 +95,16 @@ export default function App() {
   };
 
   const handlePaymentSuccess = (paymentInfo) => {
+    const expiresDate = new Date();
+    expiresDate.setMonth(expiresDate.getMonth() + (paymentInfo.durationMonths || 12));
+    const expiresAt = expiresDate.toISOString();
+
     const newEvent = pendingEventDraft
       ? {
           ...pendingEventDraft,
           packageName: paymentInfo.packageName,
           ownerEmail: paymentInfo.email,
+          expiresAt,
           paid: true,
         }
       : {
@@ -112,6 +117,7 @@ export default function App() {
           photos: [],
           packageName: paymentInfo.packageName,
           ownerEmail: paymentInfo.email,
+          expiresAt,
           paid: true,
         };
 

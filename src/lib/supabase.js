@@ -45,6 +45,7 @@ export async function fetchCloudEvents() {
       welcomeMessage: ev.welcome_message,
       packageName: ev.package_name,
       ownerEmail: ev.owner_email,
+      expiresAt: ev.expires_at,
       paid: ev.paid,
       photos: photosByEvent[ev.id] || [],
     }));
@@ -78,6 +79,7 @@ export async function fetchCloudEventById(eventId) {
       welcomeMessage: ev.welcome_message,
       packageName: ev.package_name,
       ownerEmail: ev.owner_email,
+      expiresAt: ev.expires_at,
       paid: ev.paid,
       photos: (photosData || []).map((p) => ({
         id: p.id,
@@ -105,6 +107,7 @@ export async function createCloudEvent(ev) {
       welcome_message: ev.welcomeMessage,
       package_name: ev.packageName || 'Düğün Paketi',
       owner_email: ev.ownerEmail || null,
+      expires_at: ev.expiresAt || null,
       paid: !!ev.paid,
     });
     return !error;

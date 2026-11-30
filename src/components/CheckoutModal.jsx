@@ -14,11 +14,12 @@ export const PACKAGES = [
     id: 'nisan',
     name: 'Nişan & Kına Paketi',
     price: 699,
+    durationMonths: 3,
     duration: '3 Ay Bulut Saklama',
     features: [
       '500 fotoğrafa kadar yükleme',
       'Özel QR kod ve paylaşım linki',
-      '3 ay bulut saklama',
+      '3 ay güvenli bulut saklama (süre sonunda otomatik silinir)',
       'Tek tıkla ZIP indirme',
     ],
   },
@@ -27,24 +28,26 @@ export const PACKAGES = [
     name: 'Düğün Paketi',
     price: 1399,
     popular: true,
+    durationMonths: 12,
     duration: '1 Yıl Bulut Saklama',
     features: [
       '1.500 fotoğraf saklama (Orijinal HD)',
       'Baskıya hazır şık masa kartı tasarımı',
       'Dijital tebrik defteri (misafir notları)',
-      '1 yıl bulut saklama & tek tıkla ZIP',
+      '1 yıl güvenli bulut saklama & hatırlatma e-postası',
     ],
   },
   {
     id: 'premium',
     name: 'Premium Organizasyon',
     price: 2199,
+    durationMonths: 24,
     duration: '2 Yıl Bulut Saklama',
     features: [
       'Sınırsız fotoğraf + kısa video yükleme',
       'Salonda canlı slayt gösterisi ekranı',
       'Özel karşılama teması & moderasyon',
-      '2 yıl bulut saklama & öncelikli destek',
+      '2 yıl güvenli bulut saklama & öncelikli destek',
     ],
   },
 ];
@@ -93,6 +96,7 @@ export default function CheckoutModal({
       setProcessing(false);
       onPaymentSuccess({
         packageName: selectedPkg.name,
+        durationMonths: selectedPkg.durationMonths || 12,
         paidAmount: finalPrice,
         email,
       });
