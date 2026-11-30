@@ -103,9 +103,6 @@ export default function LandingPage({
                   Kamerayla okut, anında albüme ekle
                 </div>
               </div>
-              <button className="btn btn-dark btn-sm" onClick={onOpenGuestDemo}>
-                <Camera size={15} /> Davetli Ekranını Dene
-              </button>
             </div>
           </div>
         </div>

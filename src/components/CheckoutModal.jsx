@@ -18,10 +18,10 @@ export const PACKAGES = [
     durationMonths: 3,
     duration: '3 Ay Bulut Saklama',
     features: [
-      '500 fotoğrafa kadar yükleme',
-      'Özel QR kod ve paylaşım linki',
-      '3 ay güvenli bulut saklama (süre sonunda otomatik silinir)',
-      'Tek tıkla ZIP indirme',
+      '500 fotoğrafa kadar yükleme (Orijinal HD)',
+      'Özel QR kod ve baskıya hazır masa kartı',
+      '3 ay güvenli bulut saklama',
+      'Tek tıkla tüm albümü ZIP indirme',
     ],
   },
   {
@@ -32,10 +32,10 @@ export const PACKAGES = [
     durationMonths: 12,
     duration: '1 Yıl Bulut Saklama',
     features: [
-      '1.500 fotoğraf saklama (Orijinal HD)',
-      'Baskıya hazır şık masa kartı tasarımı',
+      '1.500 fotoğrafa kadar yükleme (Orijinal HD)',
+      'Özel QR kod ve baskıya hazır masa kartı',
       'Dijital tebrik defteri (misafir notları)',
-      '1 yıl güvenli bulut saklama & hatırlatma e-postası',
+      '1 yıl güvenli bulut saklama & tek tıkla ZIP',
     ],
   },
   {
@@ -45,10 +45,10 @@ export const PACKAGES = [
     durationMonths: 24,
     duration: '2 Yıl Bulut Saklama',
     features: [
-      'Sınırsız fotoğraf + kısa video yükleme',
-      'Salonda canlı slayt gösterisi ekranı',
-      'Özel karşılama teması & moderasyon',
-      '2 yıl güvenli bulut saklama & öncelikli destek',
+      'Sınırsız fotoğraf yükleme (Orijinal HD)',
+      'Salonda tam ekran canlı slayt gösterisi',
+      'Dijital tebrik defteri & albüm yönetimi',
+      '2 yıl güvenli bulut saklama & tek tıkla ZIP',
     ],
   },
 ];
