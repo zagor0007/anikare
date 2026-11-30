@@ -160,6 +160,69 @@ export default function EventDashboard({
     }
   };
 
+  const isPaid = event.paid === true || event.id === 'demo-ayse-mehmet';
+
+  if (!isPaid) {
+    return (
+      <div className="container" style={{ maxWidth: 620, padding: '48px 20px 80px' }}>
+        <button className="btn btn-secondary btn-sm" onClick={onBack} style={{ marginBottom: 18 }}>
+          <ArrowLeft size={15} /> Ana Sayfa
+        </button>
+
+        <div className="card" style={{ textAlign: 'center', padding: '40px 28px' }}>
+          <span className="pill" style={{ marginBottom: 14 }}>
+            Ödeme Onayı Bekleniyor
+          </span>
+          <h1 style={{ fontSize: '2.1rem', marginBottom: 10 }}>{event.title}</h1>
+          <p style={{ color: '#57534e', fontSize: '0.96rem', marginBottom: 22 }}>
+            Albümünüz oluşturuldu ancak <strong>QR kodunuz ve masa kartınız</strong>{' '}
+            Shopier ödemeniz onaylandıktan sonra aktif hale gelecektir.
+          </p>
+
+          <div
+            style={{
+              background: '#faf7f2',
+              border: '1px solid #e7dfd3',
+              borderRadius: 14,
+              padding: '16px 18px',
+              fontSize: '0.88rem',
+              color: '#57534e',
+              marginBottom: 24,
+              textAlign: 'left',
+            }}
+          >
+            <div><strong>Seçilen Paket:</strong> {event.packageName || 'Düğün Paketi'}</div>
+            <div style={{ marginTop: 6 }}>
+              <strong>Ne yapmalısınız?</strong> Ödemenizi tamamladıysanız birkaç dakika
+              içinde onaylanıp bu ekran otomatik açılacaktır. Henüz ödemediyseniz
+              aşağıdaki butondan Shopier sayfasına geçebilirsiniz.
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+            {event.shopierUrl && (
+              <a
+                href={event.shopierUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-lg"
+                style={{ textDecoration: 'none' }}
+              >
+                Shopier Ödeme Sayfasına Git
+              </a>
+            )}
+            <button
+              className="btn btn-secondary btn-lg"
+              onClick={() => window.location.reload()}
+            >
+              Ödeme Durumunu Yenile
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container" style={{ padding: '32px 20px 72px' }}>
       <div

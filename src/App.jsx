@@ -127,10 +127,11 @@ export default function App() {
       ? {
           ...pendingEventDraft,
           packageName: paymentInfo.packageName,
+          shopierUrl: paymentInfo.shopierUrl,
           ownerEmail: paymentInfo.email,
           ownerPasswordHash: paymentInfo.ownerPasswordHash,
           expiresAt,
-          paid: true,
+          paid: false,
         }
       : {
           id: `evt-${Date.now()}`,
@@ -141,10 +142,11 @@ export default function App() {
             'Bu en özel günümüzde çektiğiniz fotoğraf ve tebrik notlarını bizimle paylaştığınız için teşekkür ederiz!',
           photos: [],
           packageName: paymentInfo.packageName,
+          shopierUrl: paymentInfo.shopierUrl,
           ownerEmail: paymentInfo.email,
           ownerPasswordHash: paymentInfo.ownerPasswordHash,
           expiresAt,
-          paid: true,
+          paid: false,
         };
 
     setEvents((prev) => [newEvent, ...prev]);

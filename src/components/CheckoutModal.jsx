@@ -91,6 +91,7 @@ export default function CheckoutModal({
       setProcessing(false);
       onPaymentSuccess({
         packageName: selectedPkg.name,
+        shopierUrl: selectedPkg.shopierUrl,
         durationMonths: selectedPkg.durationMonths || 12,
         paidAmount: finalPrice,
         email: email.trim().toLowerCase(),
