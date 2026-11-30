@@ -1,33 +1,78 @@
 import React, { useState } from 'react';
 import { Mail, ArrowRight, ShieldCheck, X, CheckCircle2, KeyRound } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
   const [step, setStep] = useState('email'); // email | code
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSendCode = (e) => {
+  const handleSendCode = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned || !cleaned.includes('@')) {
       setError('Lütfen geçerli bir e-posta adresi girin.');
       return;
     }
+
     setError('');
-    setStep('code');
+    setLoading(true);
+    try {
+      if (supabase) {
+        const { error: otpErr } = await supabase.auth.signInWithOtp({
+          email: cleaned,
+          options: { shouldCreateUser: true },
+        });
+        if (otpErr) {
+          setError('Kod gönderilemedi: ' + otpErr.message);
+          setLoading(false);
+          return;
+        }
+      }
+      setStep('code');
+    } catch {
+      setError('Bağlantı hatası oluştu, lütfen tekrar deneyin.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleVerify = (e) => {
+  const handleVerify = async (e) => {
     e.preventDefault();
-    if (code.trim().length < 4) {
-      setError('Lütfen 6 haneli doğrulama kodunu girin.');
+    const cleanedEmail = email.trim().toLowerCase();
+    const cleanedCode = code.trim();
+    if (cleanedCode.length < 6) {
+      setError('Lütfen e-postanıza gelen 6 haneli kodu girin.');
       return;
     }
-    const normalized = email.trim().toLowerCase();
-    const matched = events.find(
-      (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === normalized
-    );
-    onLoginSuccess(matched ? matched.id : events[0]?.id, normalized);
+
+    setError('');
+    setLoading(true);
+    try {
+      if (supabase) {
+        const { error: verifyErr } = await supabase.auth.verifyOtp({
+          email: cleanedEmail,
+          token: cleanedCode,
+          type: 'email',
+        });
+        if (verifyErr) {
+          setError('Kod hatalı veya süresi dolmuş. Lütfen tekrar kontrol edin.');
+          setLoading(false);
+          return;
+        }
+      }
+
+      const matched = events.find(
+        (ev) => ev.ownerEmail && ev.ownerEmail.toLowerCase() === cleanedEmail
+      );
+      onLoginSuccess(matched ? matched.id : events[0]?.id, cleanedEmail);
+    } catch {
+      setError('Doğrulama sırasında bir hata oluştu.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,8 +99,8 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
         {step === 'email' ? (
           <form onSubmit={handleSendCode}>
             <p style={{ color: '#57534e', fontSize: '0.92rem', marginBottom: 18 }}>
-              Ödeme sırasında kullandığınız e-posta adresini yazın. Şifre gerekmeden
-              tek kullanımlık giriş kodunuzu gönderelim.
+              Ödeme sırasında kullandığınız e-posta adresini yazın. E-postanıza
+              gerçek tek kullanımlık 6 haneli giriş kodu göndereceğiz.
             </p>
 
             <div className="form-group">
@@ -89,23 +134,15 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-              Giriş Kodu Gönder <ArrowRight size={17} />
-            </button>
-
-            <div
-              style={{
-                marginTop: 14,
-                padding: '10px 12px',
-                borderRadius: 10,
-                background: '#faf7f2',
-                fontSize: '0.82rem',
-                color: '#57534e',
-                textAlign: 'center',
-              }}
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg"
+              style={{ width: '100%' }}
+              disabled={loading}
             >
-              Demo albümü görmek için herhangi bir e-posta yazıp devam edebilirsiniz.
-            </div>
+              {loading ? 'Kod Gönderiliyor...' : 'E-postama Giriş Kodu Gönder'}{' '}
+              {!loading && <ArrowRight size={17} />}
+            </button>
           </form>
         ) : (
           <form onSubmit={handleVerify}>
@@ -124,7 +161,8 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
             >
               <CheckCircle2 size={16} />
               <span>
-                <strong>{email}</strong> adresine giriş kodu gönderildi.
+                <strong>{email}</strong> adresine 6 haneli kod gönderildi. (Spam/Gereksiz
+                klasörünü de kontrol edin.)
               </span>
             </div>
 
@@ -160,13 +198,27 @@ export default function HostLoginModal({ events, onClose, onLoginSuccess }) {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-              Albümüme Giriş Yap
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg"
+              style={{ width: '100%' }}
+              disabled={loading}
+            >
+              {loading ? 'Doğrulanıyor...' : 'Kodu Onayla ve Giriş Yap'}
             </button>
 
-            <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.8rem', color: '#78716c' }}>
-              Önizleme modu: Herhangi bir 6 rakam (ör. <strong>123456</strong>) ile giriş yapabilirsiniz.
-            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ width: '100%', marginTop: 10 }}
+              onClick={() => {
+                setStep('email');
+                setCode('');
+                setError('');
+              }}
+            >
+              Farklı E-posta Kullan
+            </button>
           </form>
         )}
       </div>
