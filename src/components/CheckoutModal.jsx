@@ -13,10 +13,10 @@ export const PACKAGES = [
   {
     id: 'nisan',
     name: 'Nişan & Kına Paketi',
-    price: 499,
+    price: 699,
     duration: '3 Ay Bulut Saklama',
     features: [
-      '150 fotoğrafa kadar yükleme',
+      '500 fotoğrafa kadar yükleme',
       'Özel QR kod ve paylaşım linki',
       '3 ay bulut saklama',
       'Tek tıkla ZIP indirme',
@@ -25,11 +25,11 @@ export const PACKAGES = [
   {
     id: 'dugun',
     name: 'Düğün Paketi',
-    price: 799,
+    price: 1399,
     popular: true,
     duration: '1 Yıl Bulut Saklama',
     features: [
-      'Sınırsız fotoğraf yükleme (Orijinal HD)',
+      '1.500 fotoğraf saklama (Orijinal HD)',
       'Baskıya hazır şık masa kartı tasarımı',
       'Dijital tebrik defteri (misafir notları)',
       '1 yıl bulut saklama & tek tıkla ZIP',
@@ -38,7 +38,7 @@ export const PACKAGES = [
   {
     id: 'premium',
     name: 'Premium Organizasyon',
-    price: 1299,
+    price: 2199,
     duration: '2 Yıl Bulut Saklama',
     features: [
       'Sınırsız fotoğraf + kısa video yükleme',
