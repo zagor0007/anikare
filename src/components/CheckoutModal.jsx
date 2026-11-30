@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import {
   ShieldCheck,
   Lock,
-  CreditCard,
   CheckCircle2,
   X,
   Tag,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { hashPassword } from '../lib/supabase';
 
@@ -17,6 +17,7 @@ export const PACKAGES = [
     price: 699,
     durationMonths: 3,
     duration: '3 Ay Bulut Saklama',
+    shopierUrl: 'https://www.shopier.com/erenatess/53615531',
     features: [
       '500 fotoğrafa kadar yükleme (Orijinal HD)',
       'Özel QR kod ve baskıya hazır masa kartı',
@@ -31,6 +32,7 @@ export const PACKAGES = [
     popular: true,
     durationMonths: 12,
     duration: '1 Yıl Bulut Saklama',
+    shopierUrl: 'https://www.shopier.com/erenatess/53615653',
     features: [
       '1.500 fotoğrafa kadar yükleme (Orijinal HD)',
       'Özel QR kod ve baskıya hazır masa kartı',
@@ -44,6 +46,7 @@ export const PACKAGES = [
     price: 2199,
     durationMonths: 24,
     duration: '2 Yıl Bulut Saklama',
+    shopierUrl: 'https://www.shopier.com/erenatess/53615685',
     features: [
       'Sınırsız fotoğraf yükleme (Orijinal HD)',
       'Salonda tam ekran canlı slayt gösterisi',
@@ -60,10 +63,6 @@ export default function CheckoutModal({
   onPaymentSuccess,
 }) {
   const [selectedId, setSelectedId] = useState(initialPackageId);
-  const [cardName, setCardName] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [expiry, setExpiry] = useState('');
-  const [cvc, setCvc] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [coupon, setCoupon] = useState('');
@@ -74,27 +73,20 @@ export default function CheckoutModal({
   const discountAmount = discountApplied ? Math.round(selectedPkg.price * 0.1) : 0;
   const finalPrice = selectedPkg.price - discountAmount;
 
-  const formatCardNumber = (val) => {
-    const digits = val.replace(/\D/g, '').slice(0, 16);
-    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-  };
-
-  const formatExpiry = (val) => {
-    const digits = val.replace(/\D/g, '').slice(0, 4);
-    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    return digits;
-  };
-
   const applyCoupon = () => {
     if (coupon.trim().toUpperCase() === 'ANIYAKALA10') {
       setDiscountApplied(true);
     }
   };
 
-  const handlePay = async (e) => {
+  const handleShopierCheckout = async (e) => {
     e.preventDefault();
     setProcessing(true);
     const ownerPasswordHash = password ? await hashPassword(password) : null;
+
+    // Open real Shopier payment page in new tab
+    window.open(selectedPkg.shopierUrl, '_blank', 'noopener,noreferrer');
+
     setTimeout(() => {
       setProcessing(false);
       onPaymentSuccess({
@@ -104,7 +96,7 @@ export default function CheckoutModal({
         email: email.trim().toLowerCase(),
         ownerPasswordHash,
       });
-    }, 500);
+    }, 400);
   };
 
   return (
@@ -113,7 +105,7 @@ export default function CheckoutModal({
         <div className="modal-header">
           <div>
             <span className="pill" style={{ marginBottom: 6 }}>
-              <Lock size={13} /> 256-Bit SSL Güvenli Ödeme
+              <Lock size={13} /> Shopier 3D Secure Güvenli Ödeme
             </span>
             <h2 style={{ fontSize: '1.85rem', lineHeight: 1.15 }}>
               Albümünüzü Aktifleştirin
@@ -227,10 +219,20 @@ export default function CheckoutModal({
             </div>
           </div>
 
-          {/* Right: Card Form */}
-          <form onSubmit={handlePay} className="checkout-form">
+          {/* Right: Host Account + Real Shopier Payment */}
+          <form onSubmit={handleShopierCheckout} className="checkout-form">
+            <div style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: '1.35rem', marginBottom: 4 }}>
+                Albüm Erişim Bilgileriniz
+              </h3>
+              <p style={{ fontSize: '0.86rem', color: '#57534e' }}>
+                Daha sonra albümünüze giriş yapıp fotoğraflarınızı ve QR masa
+                kartınızı indirmek için e-posta ve şifrenizi belirleyin.
+              </p>
+            </div>
+
             <div className="form-group">
-              <label className="form-label">Fatura & Albüm Erişim E-postası *</label>
+              <label className="form-label">E-posta Adresiniz *</label>
               <input
                 type="email"
                 className="form-input"
@@ -246,7 +248,7 @@ export default function CheckoutModal({
               <input
                 type="password"
                 className="form-input"
-                placeholder="Daha sonra albümünüze girmek için şifre belirleyin"
+                placeholder="En az 6 karakterli bir şifre belirleyin"
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -254,76 +256,35 @@ export default function CheckoutModal({
               />
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Kart Üzerindeki İsim *</label>
-              <input
-                type="text"
-                className="form-input"
-                placeholder="AD SOYAD"
-                value={cardName}
-                onChange={(e) => setCardName(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Kart Numarası *</label>
-              <div style={{ position: 'relative' }}>
-                <CreditCard
-                  size={17}
-                  color="#78716c"
-                  style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
-                />
-                <input
-                  type="text"
-                  className="form-input"
-                  style={{ paddingLeft: 38 }}
-                  placeholder="4543 •••• •••• ••••"
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-                  required
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div className="form-group">
-                <label className="form-label">Son Kullanma *</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="AA/YY"
-                  value={expiry}
-                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">CVC *</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="123"
-                  maxLength={4}
-                  value={cvc}
-                  onChange={(e) => setCvc(e.target.value.replace(/\D/g, ''))}
-                  required
-                />
-              </div>
+            <div
+              style={{
+                background: '#faf7f2',
+                border: '1px solid #e7dfd3',
+                borderRadius: 12,
+                padding: '12px 14px',
+                fontSize: '0.84rem',
+                color: '#57534e',
+                marginBottom: 18,
+              }}
+            >
+              Aşağıdaki butona bastığınızda <strong>Shopier Güvenli Ödeme</strong>{' '}
+              sayfası yeni sekmede açılır. Kredi kartı veya banka kartı ile
+              ödemenizi güvenle tamamlayabilirsiniz.
             </div>
 
             <button
               type="submit"
               className="btn btn-primary btn-lg"
-              style={{ width: '100%', marginTop: 6 }}
+              style={{ width: '100%' }}
               disabled={processing}
             >
-              {processing ? 'Ödeme Onaylanıyor...' : `${finalPrice} ₺ Güvenle Öde ve Başla`}
+              {processing ? 'Yönlendiriliyor...' : `Shopier ile Güvenle Öde (${finalPrice} ₺)`}{' '}
+              {!processing && <ExternalLink size={17} />}
             </button>
 
             <div className="checkout-trust">
               <span>
-                <ShieldCheck size={14} color="#3f6255" /> iyzico / 3D Secure uyumlu
+                <ShieldCheck size={14} color="#3f6255" /> Shopier 3D Secure
               </span>
               <span>
                 <CheckCircle2 size={14} color="#3f6255" /> Anında QR teslimatı
