@@ -3,24 +3,38 @@ import QRCode from 'qrcode';
 import JSZip from 'jszip';
 import {
   Download,
-  Camera,
   Trash2,
   Share2,
   Check,
   ArrowLeft,
   Image as ImageIcon,
   Printer,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from 'lucide-react';
 
 export default function EventDashboard({
   event,
   onBack,
-  onOpenGuestView,
   onDeletePhoto,
 }) {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [downloadingZip, setDownloadingZip] = useState(false);
+  const [slideshowOpen, setSlideshowOpen] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [slidePlaying, setSlidePlaying] = useState(true);
+
+  useEffect(() => {
+    if (!slideshowOpen || !slidePlaying || event.photos.length <= 1) return;
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % event.photos.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [slideshowOpen, slidePlaying, event.photos.length]);
 
   const guestUrl = `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(
     event.id
@@ -155,8 +169,16 @@ export default function EventDashboard({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <button className="btn btn-primary" onClick={onOpenGuestView}>
-            <Camera size={17} /> Davetli Ekranını Test Et
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setSlideIndex(0);
+              setSlidePlaying(true);
+              setSlideshowOpen(true);
+            }}
+            disabled={event.photos.length === 0}
+          >
+            <Play size={17} /> Canlı Slayt Başlat
           </button>
           <button
             className="btn btn-dark"
@@ -235,13 +257,10 @@ export default function EventDashboard({
             >
               <ImageIcon size={40} color="#b08946" style={{ marginBottom: 10 }} />
               <h3 style={{ fontSize: '1.4rem', marginBottom: 6 }}>Henüz fotoğraf yüklenmedi</h3>
-              <p style={{ color: '#57534e', fontSize: '0.92rem', marginBottom: 18 }}>
-                “Davetli Ekranını Test Et” butonuna basarak kendi telefonunuzdan veya
-                bilgisayarınızdan ilk fotoğrafı yükleyip nasıl çalıştığını görebilirsiniz.
+              <p style={{ color: '#57534e', fontSize: '0.92rem' }}>
+                Davetlileriniz masadaki QR kodu okutup fotoğraf yükledikçe tüm anılar
+                anında burada görünecektir.
               </p>
-              <button className="btn btn-primary" onClick={onOpenGuestView}>
-                <Camera size={16} /> İlk Fotoğrafı Yükle
-              </button>
             </div>
           ) : (
             <div className="gallery-grid">
@@ -278,6 +297,132 @@ export default function EventDashboard({
           )}
         </div>
       </div>
+
+      {/* Fullscreen Live Slideshow Overlay */}
+      {slideshowOpen && event.photos.length > 0 && (() => {
+        const current = event.photos[slideIndex % event.photos.length];
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 200,
+              background: '#141210',
+              color: '#fff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              padding: '24px 32px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ fontSize: '0.78rem', color: '#d4b06a', letterSpacing: '0.12em', fontWeight: 700 }}>
+                  CANLI SLAYT GÖSTERİSİ
+                </div>
+                <div className="font-serif" style={{ fontSize: '1.8rem' }}>
+                  {event.title}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setSlidePlaying((p) => !p)}
+                >
+                  {slidePlaying ? <Pause size={16} /> : <Play size={16} />}
+                  {slidePlaying ? 'Duraklat' : 'Devam Et'}
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setSlideshowOpen(false)}
+                >
+                  <X size={16} /> Kapat
+                </button>
+              </div>
+            </div>
+
+            <div
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 24,
+                minHeight: 0,
+                margin: '16px 0',
+              }}
+            >
+              <button
+                className="icon-close"
+                style={{ background: 'rgba(255,255,255,0.12)', color: '#fff' }}
+                onClick={() =>
+                  setSlideIndex((prev) => (prev - 1 + event.photos.length) % event.photos.length)
+                }
+              >
+                <ChevronLeft size={22} />
+              </button>
+
+              <img
+                src={current.dataUrl}
+                alt={current.guestName}
+                style={{
+                  maxHeight: '68vh',
+                  maxWidth: '78vw',
+                  objectFit: 'contain',
+                  borderRadius: 16,
+                  boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+                }}
+              />
+
+              <button
+                className="icon-close"
+                style={{ background: 'rgba(255,255,255,0.12)', color: '#fff' }}
+                onClick={() => setSlideIndex((prev) => (prev + 1) % event.photos.length)}
+              >
+                <ChevronRight size={22} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+              <div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 600 }}>
+                  {current.guestName || 'Misafir'}
+                </div>
+                {current.note && (
+                  <div style={{ fontSize: '0.98rem', color: '#d6cbb9', marginTop: 2 }}>
+                    “{current.note}”
+                  </div>
+                )}
+              </div>
+
+              {qrDataUrl && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    background: 'rgba(255,255,255,0.08)',
+                    padding: '8px 14px',
+                    borderRadius: 14,
+                  }}
+                >
+                  <img
+                    src={qrDataUrl}
+                    alt="QR"
+                    width={58}
+                    height={58}
+                    style={{ borderRadius: 8, background: '#fff', padding: 4 }}
+                  />
+                  <div style={{ fontSize: '0.82rem', color: '#e7dfd3' }}>
+                    <div style={{ fontWeight: 700, color: '#d4b06a' }}>Siz de paylaşın!</div>
+                    <div>QR kodu okutup fotoğraf ekleyin</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
