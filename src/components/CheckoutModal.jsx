@@ -1,0 +1,296 @@
+import React, { useState } from 'react';
+import {
+  ShieldCheck,
+  Lock,
+  CreditCard,
+  CheckCircle2,
+  X,
+  Tag,
+  Sparkles,
+} from 'lucide-react';
+
+export const PACKAGES = [
+  {
+    id: 'nisan',
+    name: 'Nişan & Kına Paketi',
+    price: 499,
+    duration: '3 Ay Bulut Saklama',
+    features: [
+      '150 fotoğrafa kadar yükleme',
+      'Özel QR kod ve paylaşım linki',
+      '3 ay bulut saklama',
+      'Tek tıkla ZIP indirme',
+    ],
+  },
+  {
+    id: 'dugun',
+    name: 'Düğün Paketi',
+    price: 799,
+    popular: true,
+    duration: '1 Yıl Bulut Saklama',
+    features: [
+      'Sınırsız fotoğraf yükleme (Orijinal HD)',
+      'Baskıya hazır şık masa kartı tasarımı',
+      'Dijital tebrik defteri (misafir notları)',
+      '1 yıl bulut saklama & tek tıkla ZIP',
+    ],
+  },
+  {
+    id: 'premium',
+    name: 'Premium Organizasyon',
+    price: 1299,
+    duration: '2 Yıl Bulut Saklama',
+    features: [
+      'Sınırsız fotoğraf + kısa video yükleme',
+      'Salonda canlı slayt gösterisi ekranı',
+      'Özel karşılama teması & moderasyon',
+      '2 yıl bulut saklama & öncelikli destek',
+    ],
+  },
+];
+
+export default function CheckoutModal({
+  initialPackageId = 'dugun',
+  eventDraft,
+  onClose,
+  onPaymentSuccess,
+}) {
+  const [selectedId, setSelectedId] = useState(initialPackageId);
+  const [cardName, setCardName] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvc, setCvc] = useState('');
+  const [email, setEmail] = useState('');
+  const [coupon, setCoupon] = useState('');
+  const [discountApplied, setDiscountApplied] = useState(false);
+  const [processing, setProcessing] = useState(false);
+
+  const selectedPkg = PACKAGES.find((p) => p.id === selectedId) || PACKAGES[1];
+  const discountAmount = discountApplied ? Math.round(selectedPkg.price * 0.2) : 0;
+  const finalPrice = selectedPkg.price - discountAmount;
+
+  const formatCardNumber = (val) => {
+    const digits = val.replace(/\D/g, '').slice(0, 16);
+    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  };
+
+  const formatExpiry = (val) => {
+    const digits = val.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    return digits;
+  };
+
+  const applyCoupon = () => {
+    if (coupon.trim().toUpperCase() === 'DUGUN20') {
+      setDiscountApplied(true);
+    }
+  };
+
+  const handlePay = (e) => {
+    e.preventDefault();
+    setProcessing(true);
+    setTimeout(() => {
+      setProcessing(false);
+      onPaymentSuccess({
+        packageName: selectedPkg.name,
+        paidAmount: finalPrice,
+        email,
+      });
+    }, 900);
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <span className="pill" style={{ marginBottom: 6 }}>
+              <Lock size={13} /> 256-Bit SSL Güvenli Ödeme
+            </span>
+            <h2 style={{ fontSize: '1.85rem', lineHeight: 1.15 }}>
+              Albümünüzü Aktifleştirin
+            </h2>
+          </div>
+          <button className="icon-close" onClick={onClose} aria-label="Kapat">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="checkout-grid">
+          {/* Left: Package & Summary */}
+          <div className="checkout-summary">
+            {eventDraft && (
+              <div className="checkout-event-badge">
+                <Sparkles size={16} color="#b08946" />
+                <div>
+                  <div style={{ fontSize: '0.78rem', color: '#8f6c30', fontWeight: 700 }}>
+                    OLUŞTURULACAK ALBÜM
+                  </div>
+                  <div style={{ fontWeight: 600 }}>{eventDraft.title}</div>
+                </div>
+              </div>
+            )}
+
+            <div style={{ fontSize: '0.86rem', fontWeight: 600, marginBottom: 10 }}>
+              Paket Seçimi
+            </div>
+            <div style={{ display: 'grid', gap: 8, marginBottom: 16 }}>
+              {PACKAGES.map((pkg) => (
+                <button
+                  key={pkg.id}
+                  type="button"
+                  className={`pkg-option ${selectedId === pkg.id ? 'active' : ''}`}
+                  onClick={() => setSelectedId(pkg.id)}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{pkg.name}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#78716c' }}>{pkg.duration}</div>
+                  </div>
+                  <div style={{ fontWeight: 700, color: '#8f6c30' }}>{pkg.price} ₺</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="coupon-row">
+              <div style={{ position: 'relative', flex: 1 }}>
+                <Tag
+                  size={15}
+                  color="#8f6c30"
+                  style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: 34, paddingTop: 9, paddingBottom: 9, fontSize: '0.86rem' }}
+                  placeholder="İndirim kodu (Örn: DUGUN20)"
+                  value={coupon}
+                  onChange={(e) => setCoupon(e.target.value)}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={applyCoupon}
+              >
+                Uygula
+              </button>
+            </div>
+            {discountApplied && (
+              <div style={{ fontSize: '0.8rem', color: '#3f6255', fontWeight: 600, marginTop: 6 }}>
+                ✓ %20 indirim uygulandı (-{discountAmount} ₺)
+              </div>
+            )}
+
+            <div className="summary-totals">
+              <div className="summary-row">
+                <span>{selectedPkg.name}</span>
+                <span>{selectedPkg.price} ₺</span>
+              </div>
+              {discountApplied && (
+                <div className="summary-row" style={{ color: '#3f6255' }}>
+                  <span>Kupon İndirimi (DUGUN20)</span>
+                  <span>-{discountAmount} ₺</span>
+                </div>
+              )}
+              <div className="summary-row total">
+                <span>Toplam (KDV Dahil)</span>
+                <span>{finalPrice} ₺</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Card Form */}
+          <form onSubmit={handlePay} className="checkout-form">
+            <div className="form-group">
+              <label className="form-label">Fatura & Albüm Erişim E-postası *</label>
+              <input
+                type="email"
+                className="form-input"
+                placeholder="ornek@eposta.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Kart Üzerindeki İsim *</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="AD SOYAD"
+                value={cardName}
+                onChange={(e) => setCardName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Kart Numarası *</label>
+              <div style={{ position: 'relative' }}>
+                <CreditCard
+                  size={17}
+                  color="#78716c"
+                  style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: 38 }}
+                  placeholder="4543 •••• •••• ••••"
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
+                  required
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div className="form-group">
+                <label className="form-label">Son Kullanma *</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="AA/YY"
+                  value={expiry}
+                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">CVC *</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="123"
+                  maxLength={4}
+                  value={cvc}
+                  onChange={(e) => setCvc(e.target.value.replace(/\D/g, ''))}
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg"
+              style={{ width: '100%', marginTop: 6 }}
+              disabled={processing}
+            >
+              {processing ? 'Ödeme Onaylanıyor...' : `${finalPrice} ₺ Güvenle Öde ve Başla`}
+            </button>
+
+            <div className="checkout-trust">
+              <span>
+                <ShieldCheck size={14} color="#3f6255" /> iyzico / 3D Secure uyumlu
+              </span>
+              <span>
+                <CheckCircle2 size={14} color="#3f6255" /> Anında QR teslimatı
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
