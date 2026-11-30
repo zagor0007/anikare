@@ -8,6 +8,7 @@ import {
   Tag,
   Sparkles,
 } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 export const PACKAGES = [
   {
@@ -64,6 +65,7 @@ export default function CheckoutModal({
   const [expiry, setExpiry] = useState('');
   const [cvc, setCvc] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [coupon, setCoupon] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -89,18 +91,28 @@ export default function CheckoutModal({
     }
   };
 
-  const handlePay = (e) => {
+  const handlePay = async (e) => {
     e.preventDefault();
     setProcessing(true);
+    try {
+      if (supabase && email && password.length >= 6) {
+        await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+      }
+    } catch {
+      // Continue even if user already exists
+    }
     setTimeout(() => {
       setProcessing(false);
       onPaymentSuccess({
         packageName: selectedPkg.name,
         durationMonths: selectedPkg.durationMonths || 12,
         paidAmount: finalPrice,
-        email,
+        email: email.trim().toLowerCase(),
       });
-    }, 900);
+    }, 600);
   };
 
   return (
@@ -213,6 +225,19 @@ export default function CheckoutModal({
                 placeholder="ornek@eposta.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Albüm Giriş Şifreniz (En az 6 karakter) *</label>
+              <input
+                type="password"
+                className="form-input"
+                placeholder="Daha sonra albümünüze girmek için şifre belirleyin"
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
